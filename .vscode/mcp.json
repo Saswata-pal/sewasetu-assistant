@@ -1,0 +1,15 @@
+{
+  "servers": {
+    "sewasetu-citizen": {
+      "type": "http",
+      "url": "http://localhost:8001/mcp"
+    },
+    "sewasetu-officer": {
+      "type": "http",
+      "url": "http://localhost:8002/mcp",
+      "headers": {
+        "Authorization": "Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6IjljNTZkNTA1YTY5MzFhN2YiLCJ0eXAiOiJKV1QifQ.eyJpc3MiOiJodHRwOi8vMTcyLjE5Ny4yMDAuNzg6ODAwMC8iLCJzdWIiOiJvZmZpY2VyOmFkbWluIiwiYXVkIjoiaHR0cDovLzE3Mi4xOTcuMjAwLjc4OjgwMDAvIiwic2NvcGUiOiJvZmZpY2VyIiwicm9sZSI6Im9mZmljZXIiLCJjbGllbnRfaWQiOiJhZG1pbi1pc3N1ZWQiLCJpYXQiOjE3OTMyOTI2NTEsImV4cCI6MTgwMTA2ODY1MSwianRpIjoiY2ZiNDE1ODI5YmJhODg3YzQwZDU1MTE3Iiwia2luZCI6InByb2dyYW0ifQ.OEGgpsRnA6_CR_jjgcv1o9z_BrTISB8K833ytovo757XL7ahAOeMAQ2SpPh2ccHHHDVpBPaGMvIsFG6Qb0l-dt88M3aNg8O9tkWLaQNu_siwaYQm5Bq4Mb-vD4SIdgsiV6vVWifCHVY13PDsG4Rx_36tY9pAdQ18mNfbTfiVyuknSykykQzY8vREGCuzOCCENkQBOGkKYh1GnTgQocF1WVIGWtUYUSWVuHKyT8ahtfjnBnjWYhwSw8boOGfUxBGwziKelszswLGGHRFm108l8A3SHleGgcFtE_EW6ivSHhUK-ka82NmR098JLxamUkUX_PegqRAW_6R3Ujh3vP3xoQ"
+      }
+    }
+  }
+}
