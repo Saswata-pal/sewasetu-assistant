@@ -27,6 +27,8 @@ import requests
 import psycopg2
 from flask import (Flask, request, session, redirect, url_for, render_template,
                    flash, send_file, abort)
+from dashboard.eval_dashboard import eval_dashboard_bp
+
 from fpdf import FPDF
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -34,7 +36,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 config = configparser.ConfigParser()
 config.read(os.path.join(BASE_DIR, "config", "app.ini"))
 
+
 app = Flask(__name__)
+app.register_blueprint(eval_dashboard_bp)
 app.secret_key = os.environ.get("SECRET_KEY") or config.get("app", "secret_key")
 # Two hours: elderly applicants fill the form slowly; the draft lives in the session.
 app.config["PERMANENT_SESSION_LIFETIME"] = 7200
@@ -76,6 +80,9 @@ def get_db():
         user=config.get("database", "user"),
         password=config.get("database", "password"),
     )
+
+
+app.extensions["portal_db_connect"] = get_db
 
 
 def sanitize(value, maxlen=100):
@@ -178,7 +185,12 @@ def validate_application(data, doc_path):
 
 
 def active_application(cur, mobile):
-    """The applicant's current live application, if any."""
+    """The applicant's current live application, if any.
+
+    Lock each mobile through the transaction so concurrent portal and MCP
+    submissions cannot both pass the active-application check.
+    """
+    cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (mobile,))
     cur.execute("SELECT id, application_no, status FROM applications "
                 "WHERE mobile = %s AND status IN %s "
                 "ORDER BY submitted_at DESC LIMIT 1", (mobile, ACTIVE_STATUSES))
@@ -672,6 +684,8 @@ def admin_reject(app_id):
 
 from oauth import oauth as _oauth_blueprint   # noqa: E402  (needs the definitions above)
 app.register_blueprint(_oauth_blueprint)
+from agent_api import agent_api as _agent_api_blueprint  # noqa: E402
+app.register_blueprint(_agent_api_blueprint)
 
 
 if __name__ == "__main__":
