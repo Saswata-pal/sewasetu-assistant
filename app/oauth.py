@@ -43,7 +43,8 @@ import app as portal
 
 oauth = Blueprint("oauth", __name__)
 
-ISSUER = os.environ.get("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/")
+ISSUER = os.environ.get("PUBLIC_BASE_URL", "http://localhost:8000").rstrip("/") + "/"
+ISSUER_BASE = ISSUER.rstrip("/")
 # Sign-ins are short and absolute: a session ends at a fixed time counted from the
 # consent, however often it is refreshed. Portals are used on shared phones and kiosks.
 SESSION = {
@@ -126,8 +127,13 @@ def verify_token(token, audience):
     Services elsewhere do the same with the JWKS; this is the in-process shortcut."""
     kid, priv = signing_key()
     try:
-        return jwt.decode(token, priv.public_key(), algorithms=["RS256"],
-                          audience=audience, issuer=ISSUER)
+        return jwt.decode(
+            token,
+            priv.public_key(),
+            algorithms=["RS256"],
+            audience=audience,
+            issuer=[ISSUER, ISSUER_BASE],
+        )
     except jwt.PyJWTError:
         return None
 
@@ -140,11 +146,11 @@ def verify_token(token, audience):
 def as_metadata():
     return jsonify({
         "issuer": ISSUER,
-        "authorization_endpoint": ISSUER + "/oauth/authorize",
-        "token_endpoint": ISSUER + "/oauth/token",
-        "registration_endpoint": ISSUER + "/oauth/register",
-        "jwks_uri": ISSUER + "/.well-known/jwks.json",
-        "revocation_endpoint": ISSUER + "/oauth/revoke",
+        "authorization_endpoint": ISSUER_BASE + "/oauth/authorize",
+        "token_endpoint": ISSUER_BASE + "/oauth/token",
+        "registration_endpoint": ISSUER_BASE + "/oauth/register",
+        "jwks_uri": ISSUER_BASE + "/.well-known/jwks.json",
+        "revocation_endpoint": ISSUER_BASE + "/oauth/revoke",
         "scopes_supported": list(SCOPES),
         "response_types_supported": ["code"],
         "response_modes_supported": ["query"],
@@ -153,7 +159,7 @@ def as_metadata():
         "token_endpoint_auth_methods_supported": ["none", "client_secret_post"],
         "authorization_response_iss_parameter_supported": True,
         "client_id_metadata_document_supported": True,
-        "service_documentation": ISSUER + "/about",
+        "service_documentation": ISSUER_BASE + "/about",
     })
 
 
